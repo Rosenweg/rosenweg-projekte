@@ -18,7 +18,7 @@ import 'projekte.dart';
 ///
 /// Ohne Push: beim Oeffnen, bei der Rueckkehr in den Vordergrund und alle
 /// 5 Minuten fragt die App nach; auf Android/iOS dazu im Hintergrund
-/// ([projekteAbfrage]). Auf geteilten Telefonen: lesen und kommentieren.
+/// ([projekteAbfrage]).
 class Haupt extends StatefulWidget {
   const Haupt({super.key, required this.sitzung, this.speicher, this.hintergrund});
   final RosenwegSitzung sitzung;

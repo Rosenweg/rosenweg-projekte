@@ -164,14 +164,14 @@ void main() {
       expect(find.text('Danke, wir prüfen das.'), findsOneWidget);
     });
 
-    testWidgets('Geteiltes Telefon: lesen und kommentieren, nichts bearbeiten (P11)', (t) async {
+    testWidgets('Geteiltes Telefon: dieselben Rechte wie am eigenen Geraet', (t) async {
       await zeigen(t, geteilt: true);
       await projektOeffnen(t, 'Dachsanierung Haus 9');
-      expect(find.textContaining('geteilten Telefon'), findsOneWidget);
+      expect(find.textContaining('geteilten Telefon'), findsNothing);
       await tab(t, 'Zeitachse');
-      expect(find.text('Eintrag hinzufügen'), findsNothing);
+      expect(find.text('Eintrag hinzufügen'), findsOneWidget);
       await tab(t, 'Unterlagen');
-      expect(find.text('Datei zum Projekt hinzufügen'), findsNothing);
+      expect(find.text('Datei zum Projekt hinzufügen'), findsOneWidget);
       await tab(t, 'Kommentare');
       expect(find.text('Kommentar schreiben'), findsOneWidget);
     });
