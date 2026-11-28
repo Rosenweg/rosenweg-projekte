@@ -55,8 +55,9 @@ jobs:
       # Station: die App ersetzt die Web-Seite projekte.html (Kennung rosenweg-projekte, auch SEITE=
       # in linux/paket/paket.conf). Die Eingabe gibt es erst in rosenweg-basis app.yml ab Basis-PR #37;
       # dann diese Zeile einschalten, sonst lehnt GitHub die unbekannte Eingabe ab:
-      # stationen_seite: ""
       veroeffentlichen: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      stationen_seite: "rosenweg-projekte"
+      mac: ${{ github.event_name == 'workflow_dispatch' && inputs.mac }}
     # nur bei Push auf main; bei pull_request leer (Debug-Signatur)
     secrets:
       ANDROID_KEYSTORE_BASE64: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
