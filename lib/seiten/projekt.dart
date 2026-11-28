@@ -11,7 +11,6 @@ import 'dateien.dart';
 import 'formulare.dart';
 
 /// Ein Projekt: Uebersicht, Zeitachse, Offerten, Unterlagen, Kommentare.
-/// Auf geteilten Telefonen nur lesen und kommentieren (Entscheid P11).
 class ProjektSeite extends StatefulWidget {
   const ProjektSeite({super.key, required this.sitzung, required this.api, required this.slug, this.speicher});
   final RosenwegSitzung sitzung;
@@ -33,8 +32,7 @@ class _ProjektSeiteState extends State<ProjektSeite> {
   HinweisEinstellungen? _hinweise;
   AnlegeRechte _rechte = const AnlegeRechte();
 
-  bool get _geteilt => widget.sitzung.geteiltesTelefon;
-  bool get _bearbeiten => !_geteilt && (_d?.projekt.darfBearbeiten ?? false);
+  bool get _bearbeiten => _d?.projekt.darfBearbeiten ?? false;
 
   @override
   void initState() {
@@ -59,7 +57,7 @@ class _ProjektSeiteState extends State<ProjektSeite> {
       }
       final h = _hinweise ?? await HinweisEinstellungen.laden(await _sp());
       var r = _rechte;
-      if (!_geteilt && d.projekt.darfBearbeiten) r = await widget.api.anlegeRechte();
+      if (d.projekt.darfBearbeiten) r = await widget.api.anlegeRechte();
       if (!mounted) return;
       setState(() {
         _d = d;
@@ -101,7 +99,7 @@ class _ProjektSeiteState extends State<ProjektSeite> {
     return Scaffold(
       appBar: AppBar(
         title: Text(p?.titel ?? 'Projekt'),
-        actions: [if (p != null && !_geteilt) _Menue(zustand: this, projekt: p)],
+        actions: [if (p != null) _Menue(zustand: this, projekt: p)],
       ),
       body: SafeArea(
         child: _fehler != null && d == null
@@ -348,13 +346,6 @@ class _Uebersicht extends StatelessWidget {
               ),
             ),
           ],
-          if (z._geteilt)
-            const Padding(
-              padding: EdgeInsets.only(top: 16),
-              child: Hinweis(
-                'Auf einem geteilten Telefon kannst du Projekte lesen und kommentieren. Bearbeiten geht am eigenen Gerät.',
-              ),
-            ),
         ],
       ),
     );
@@ -646,11 +637,6 @@ class _Unterlagen extends StatelessWidget {
                 text: 'Datei zum Projekt hinzufügen',
                 gefuellt: true,
               ),
-            ),
-          if (z._geteilt)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 8),
-              child: Hinweis('Auf einem geteilten Telefon öffnest du Dateien in Rosenweg Unterlagen.'),
             ),
           if (z._dokumente.isEmpty && d.anhaenge.isEmpty)
             const Leer('Noch keine Dateien.', symbol: Icons.folder_open_outlined),

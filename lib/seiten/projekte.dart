@@ -60,7 +60,7 @@ class _ProjekteSeiteState extends State<ProjekteSeite> {
     try {
       final projekte = await widget.api.projekte();
       // Anlegen-Rechte nur fragen, wenn die App ueberhaupt Bearbeitende kennt
-      final rechte = widget.sitzung.geteiltesTelefon ? const AnlegeRechte() : await widget.api.anlegeRechte();
+      final rechte = await widget.api.anlegeRechte();
       return ProjekteStand(projekte, rechte);
     } on ApiFehler catch (e) {
       if (e.status == 403) return null;
