@@ -140,6 +140,9 @@ Future<bool> imBrowser(String url) async {
 /// Adresse der Webseite des Portals.
 const webBasis = 'https://www.rosenweg4303.ch';
 
+/// Öffentliche Seite eines Projekts (ohne Anmeldung, nur Freigegebenes).
+String oeffentlicheProjektAdresse(String slug) => '$webBasis/projekt.html?p=${Uri.encodeQueryComponent(slug)}';
+
 /// Leerer Zustand: Symbol und ein Satz.
 class Leer extends StatelessWidget {
   const Leer(this.text, {super.key, this.symbol = Icons.inbox_outlined});

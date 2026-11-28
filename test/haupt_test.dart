@@ -7,6 +7,7 @@ import 'package:rosenweg_projekte/app.dart';
 import 'package:rosenweg_projekte/attrappe.dart';
 import 'package:rosenweg_projekte/daten.dart';
 import 'package:rosenweg_projekte/einstellungen.dart';
+import 'package:rosenweg_projekte/seiten/bausteine.dart';
 import 'package:rosenweg_projekte/seiten/dateien.dart';
 import 'package:rosenweg_projekte/seiten/haupt.dart';
 
@@ -302,5 +303,19 @@ void main() {
       expect(k.name, 'Anna');
       expect(frankenText(12500), "CHF 12'500");
     });
+  });
+
+  testWidgets('Öffentlich ansehen: Knopf bei öffentlichem Projekt, Adresse mit Kennung', (t) async {
+    expect(oeffentlicheProjektAdresse('lift-modernisierung'),
+        'https://www.rosenweg4303.ch/projekt.html?p=lift-modernisierung');
+    await zeigen(t);
+    await projektOeffnen(t, 'Lift-Modernisierung Siedlung');
+    expect(find.text('Öffentlich ansehen'), findsOneWidget);
+  });
+
+  testWidgets('Öffentlich ansehen: nicht bei einem Projekt, das nicht öffentlich ist', (t) async {
+    await zeigen(t);
+    await projektOeffnen(t, 'Dachsanierung Haus 9');
+    expect(find.text('Öffentlich ansehen'), findsNothing);
   });
 }
