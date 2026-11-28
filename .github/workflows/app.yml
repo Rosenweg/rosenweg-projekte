@@ -26,6 +26,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      mac:
+        description: macOS und iOS auch ohne Release bauen
+        type: boolean
+        default: false
 
 concurrency:
   group: app-${{ github.ref }}
@@ -50,7 +55,7 @@ jobs:
       # Station: die App ersetzt die Web-Seite projekte.html (Kennung rosenweg-projekte, auch SEITE=
       # in linux/paket/paket.conf). Die Eingabe gibt es erst in rosenweg-basis app.yml ab Basis-PR #37;
       # dann diese Zeile einschalten, sonst lehnt GitHub die unbekannte Eingabe ab:
-      # stationen_seite: rosenweg-projekte
+      # stationen_seite: ""
       veroeffentlichen: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     # nur bei Push auf main; bei pull_request leer (Debug-Signatur)
     secrets:
@@ -65,3 +70,5 @@ jobs:
       NOTAR_ISSUER: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.NOTAR_ISSUER || '' }}
       WINDOWS_ZERTIFIKAT_PFX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.WINDOWS_ZERTIFIKAT_PFX || '' }}
       WINDOWS_ZERTIFIKAT_PASSWORT: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.WINDOWS_ZERTIFIKAT_PASSWORT || '' }}
+      PAKETE_APP_ID: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.PAKETE_APP_ID || '' }}
+      PAKETE_APP_KEY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.PAKETE_APP_KEY || '' }}

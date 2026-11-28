@@ -25,8 +25,7 @@ dependencies:
   rosenweg_basis:
     git:
       url: https://github.com/Rosenweg/rosenweg-basis.git
-      # fester Tag (mit Updater und iOS-MainActor-Fix); neue Basis = neuer Tag
-      ref: 8331dc07c25a5daac4963c81f1608150865f25ea
+      ref: v0.8.8
 
 dev_dependencies:
   flutter_test:
