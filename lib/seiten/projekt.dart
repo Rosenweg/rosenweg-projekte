@@ -311,7 +311,7 @@ class _Uebersicht extends StatelessWidget {
               kind: SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Für alle ohne Anmeldung sichtbar'),
-                subtitle: p.oeffentlich ? Text('$webBasis/projekt/${p.slug}') : null,
+                subtitle: p.oeffentlich ? const Text('Aktuell öffentlich') : null,
                 value: p.oeffentlich,
                 onChanged: (an) async {
                   if (an &&
@@ -522,9 +522,17 @@ class _Offerten extends StatelessWidget {
                           child: Text(frankenText(k.betrag), style: t.titleSmall),
                         ),
                       if (k.bewertung != null)
-                        Text(
-                          '${'★' * k.bewertung!.clamp(0, 5)}${'☆' * (5 - k.bewertung!.clamp(0, 5))}',
-                          style: const TextStyle(color: Color(0xFFCA8A04)),
+                        Row(
+                          children: [
+                            for (var i = 1; i <= 5; i++)
+                              Icon(
+                                i <= k.bewertung! ? Icons.star : Icons.star_border,
+                                size: 18,
+                                color: const Color(0xFFCA8A04),
+                              ),
+                            const SizedBox(width: 6),
+                            Text('${k.bewertung} von 5', style: t.bodySmall),
+                          ],
                         ),
                       if (k.details != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(k.details!)),
                       if (k.kontakt != null || k.telefon != null || k.email != null)

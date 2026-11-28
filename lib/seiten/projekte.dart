@@ -20,7 +20,7 @@ enum Ansicht {
   aktuell('Aktuell'),
   abgeschlossen('Abgeschlossen'),
   archiviert('Archiviert'),
-  alle('Alle');
+  alle('Alle Stände');
 
   const Ansicht(this.text);
   final String text;

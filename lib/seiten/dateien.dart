@@ -87,11 +87,7 @@ class DateiAnhaengenKnopf extends StatelessWidget {
   @override
   Widget build(BuildContext context) => gefuellt
       ? FilledButton.icon(onPressed: () => _hochladen(context), icon: const Icon(Icons.attach_file), label: Text(text))
-      : TextButton.icon(
-          onPressed: () => _hochladen(context),
-          icon: const Icon(Icons.attach_file, size: 18),
-          label: Text(text),
-        );
+      : IconButton(tooltip: text, onPressed: () => _hochladen(context), icon: const Icon(Icons.attach_file, size: 20));
 }
 
 /// Angehaengte Dateien eines Eintrags als kleine Chips; antippen = ansehen.
