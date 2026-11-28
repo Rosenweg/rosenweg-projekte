@@ -20,9 +20,13 @@ final ziel = Platform.environment['RW_FOTO'];
 
 Future<void> schriften() async {
   final sdk = File(Platform.resolvedExecutable).parent.parent.parent.parent.parent.parent.path;
-  final ordner = ['$sdk/artifacts/material_fonts', '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts']
-      .map(Directory.new)
-      .firstWhere((d) => d.existsSync(), orElse: () => Directory('/opt/homebrew/share/flutter/bin/cache/artifacts/material_fonts'));
+  final ordner =
+      ['$sdk/artifacts/material_fonts', '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts']
+          .map(Directory.new)
+          .firstWhere(
+            (d) => d.existsSync(),
+            orElse: () => Directory('/opt/homebrew/share/flutter/bin/cache/artifacts/material_fonts'),
+          );
   Future<void> laden(String familie, List<String> dateien) async {
     final l = FontLoader(familie);
     for (final d in dateien) {
@@ -55,9 +59,21 @@ void main() {
     final s = RosenwegSitzung(appAngaben, transport: Attrappe());
     await s.starten();
     if (phase != null) s.phase = phase;
-    await t.pumpWidget(RepaintBoundary(child: RosenwegRahmen(sitzung: s, inhalt: (_) => Haupt(sitzung: s))));
+    await t.pumpWidget(
+      RepaintBoundary(
+        child: RosenwegRahmen(
+          sitzung: s,
+          inhalt: (_) => Haupt(sitzung: s),
+        ),
+      ),
+    );
     await t.runAsync(() => precacheImage(appAngaben.logo!, t.element(find.byType(MaterialApp))));
-    await t.runAsync(() => precacheImage(const AssetImage('assets/logo/rosenweg-projekte-klein.png'), t.element(find.byType(MaterialApp))));
+    await t.runAsync(
+      () => precacheImage(
+        const AssetImage('assets/logo/rosenweg-projekte-klein.png'),
+        t.element(find.byType(MaterialApp)),
+      ),
+    );
     await t.pumpAndSettle();
   }
 

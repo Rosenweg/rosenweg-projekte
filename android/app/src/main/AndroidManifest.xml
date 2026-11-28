@@ -25,6 +25,17 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- Sprung aus anderen Rosenweg-Apps: rosenweg://projekte/<kuerzel> (z. B. aus
+                 Rosenweg Termine zum Projekt hinter einem Zeitachsen-Termin). Nur der Host
+                 "projekte" gehoert dieser App. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="rosenweg" android:host="projekte" />
+            </intent-filter>
+            <!-- Links nimmt app_links (AppVerweise der Basis), nicht der Flutter-Router -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
         </activity>
         <!-- rosenweg-gruppenfarbe: Startsymbol je Gruppenfarbe (rosenweg-basis docs/gruppenfarbe.md) -->
         <activity-alias

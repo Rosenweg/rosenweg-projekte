@@ -4,9 +4,9 @@
   "name": "Rosenweg Projekte",
   "repo": "Rosenweg/rosenweg-projekte",
   "paket": "ch.rosenweg4303.projekte",
-  "logo": "/img/apps/rosenweg-projekte.png",
+  "logo": "/img/apps/rosenweg-projekte.png?v=20261128",
   "reihenfolge": 100,
-  "text": "Projekte der STWEG ansehen und begleiten: Zeitachse, Offerten, Unterlagen, Budget, Kommentare.",
-  "fuer": "",
+  "text": "Projekte deiner STWEG und der Kooperation begleiten: Zeitachse, Offerten, Unterlagen, Budget und Kommentare. Neuigkeiten kommen als Benachrichtigung.",
+  "fuer": "Für Eigentümer (Projekte ihrer STWEG und der Kooperation), Ausschuss und Verwaltung. Anlegen und bearbeiten: Ausschuss, Verwaltung mit Recht Projekte = schreiben, Technik und Präsident. Mieter sehen keine Projekte.",
   "technik": false
 }

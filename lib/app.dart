@@ -21,6 +21,10 @@ const appAngaben = RosenwegApp(
   // (docs/gruppenfarbe.md), z. B. {RosenwegGruppe.verwaltung, RosenwegGruppe.technik};
   // dazu FARBEN in assets/logo/erzeugen.sh. neue-app.sh --farben setzt beides.
   farbGruppen: {RosenwegGruppe.verwaltung, RosenwegGruppe.technik},
+  // Blau nur, wer Projekte anlegen oder bearbeiten darf: Ausschuss, Verwaltung mit
+  // Recht "projekte" = schreiben (api/lib/projekte-rechte.js, abgeleitetes Recht in
+  // /api/auth/me). Verwaltung mit nur "lesen" bleibt rot (Entscheid P2), Technik/Praesident gruen.
+  farbRechte: {'projekte-bearbeiten'},
 );
 
 /// --dart-define=RW_ATTRAPPE=1: ohne Anmeldung und ohne Server, mit
