@@ -251,6 +251,21 @@ class _Uebersicht extends StatelessWidget {
               if (p.oeffentlich) const Schild('Öffentlich', Color(0xFF92400E)),
             ],
           ),
+          if (p.oeffentlich)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                icon: const Icon(Icons.open_in_new),
+                label: const Text('Öffentlich ansehen'),
+                onPressed: () async {
+                  if (!await imBrowser(oeffentlicheProjektAdresse(p.slug)) && context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Der Browser liess sich nicht öffnen.')),
+                    );
+                  }
+                },
+              ),
+            ),
           const SizedBox(height: 12),
           if (p.beschreibung != null)
             Text(p.beschreibung!, style: t.bodyLarge)
