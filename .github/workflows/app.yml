@@ -47,7 +47,7 @@ jobs:
       contents: write   # Release (nur nach Merge mit neuer Version)
       actions: write    # apps.yml fuer den neuen Tag starten
       packages: read    # commons-rosenweg aus GitHub Packages (Android)
-    uses: Rosenweg/rosenweg-basis/.github/workflows/app.yml@8331dc07c25a5daac4963c81f1608150865f25ea
+    uses: Rosenweg/rosenweg-basis/.github/workflows/app.yml@main
     with:
       app: rosenweg-projekte
       paket: ch.rosenweg4303.projekte
