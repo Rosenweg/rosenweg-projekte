@@ -17,7 +17,53 @@ Telefon an – in der App gibt es dann kein „Abmelden“.
 
 ## Bedienung
 
-*(Hier beschreiben, was die App kann – Bereiche, wichtigste Abläufe, wer was darf.)*
+**Wer sieht was.** Die App zeigt die Projekte deiner STWEG und die der ganzen Kooperation.
+Eigentümer, Ausschuss und Verwaltung (mit dem Recht „Projekte“) sehen sie; Mieterinnen und
+Mieter sehen keine. Die Verwaltung sieht nur die Projekte ihrer STWEG(s) und der Kooperation.
+Technik und Präsident sehen alle.
+
+**Farbe der App.** Sie zeigt dir, was du darfst: grün (Technik, Präsident), blau (Ausschuss und
+Verwaltung mit Recht „Projekte“ = schreiben: sie legen Projekte an und bearbeiten sie), rot
+(alle anderen: lesen und kommentieren).
+
+**Projekte.** Oben stehen „Aktuell“, „Abgeschlossen“, „Archiviert“ und „Alle“; gibt es mehrere
+STWEG, kannst du nach STWEG filtern. „Neu“ markiert Projekte mit Neuigkeiten. Antippen öffnet
+das Projekt. Wer anlegen darf, sieht oben „Neues Projekt“.
+
+**Im Projekt** gibt es fünf Reiter:
+
+- **Übersicht:** Beschreibung, Stand, Budget mit Balken (gelb ab der Warnschwelle, rot ab 100 %),
+  Auslagen als Summe, „Terminumfragen im Web“ (Abstimmen und neue Umfragen gibt es auf der
+  Webseite) und bei Bearbeitenden der Schalter „Öffentlich“.
+- **Zeitachse:** Einträge mit Datum, Uhrzeit und Ort. Mit dem Häkchen links meldest du einen
+  Eintrag als erledigt. Mit „Als Termin zeigen“ erscheint er auch in Rosenweg Termine.
+- **Offerten:** Firmen mit Betrag, Bewertung und Kontakt; Telefon und Webseite öffnest du mit
+  einem Tipp.
+- **Unterlagen:** Dateien des Projekts, auch die an Einträgen und Offerten. Antippen zeigt PDF
+  und Bilder an, sonst „Teilen“ oder „Speichern“. Das Ordnersymbol oben springt in Rosenweg
+  Unterlagen zur selben Datei (auch wenn sie verschoben wurde).
+- **Kommentare:** Alle, die das Projekt sehen, dürfen kommentieren, auch die Verwaltung. Dein
+  Name steht dabei, deine E-Mail nicht. Eigene Kommentare kannst du 15 Minuten lang ändern oder
+  löschen; danach nur noch die Bearbeitenden.
+
+**Bearbeiten (blau und grün).** Ein Tipp auf einen Eintrag oder eine Offerte öffnet das Formular
+(dort auch „Löschen“). Dateien hängst du mit „Datei anhängen“ an. Unter „⋮“ bei einer Datei:
+„Öffentlich freigeben“ (nur bei öffentlichen Projekten wirksam), „Verknüpfung lösen“, „Datei
+löschen“. Oben rechts im Projekt: bearbeiten, archivieren. **Löschen** eines ganzen Projekts
+können nur Technik und Präsident, es wird protokolliert; sonst archivierst du.
+
+**Öffentlich.** Schaltest du ein Projekt öffentlich, fragt die App nach. Ohne Anmeldung sehen
+dann alle im Internet: Titel, Beschreibung, Stand, Zeitachse und die Firmennamen der Offerten.
+Beträge, Kontakte, Notizen und Kommentare nie. Dateien nur, wenn du sie einzeln als öffentlich
+freigibst.
+
+**Meldungen.** Im Bereich „Meldungen“ stellst du ein, was dich benachrichtigt: neues Projekt,
+neuer Stand, neuer Kommentar, Budget-Warnung (nur für Projekte, die du bearbeitest). Im
+Projekt unter „⋮“ schaltest du ein einzelnes Projekt stumm. Die App fragt auf dem Handy etwa
+alle 15 Minuten im Hintergrund nach, am Computer solange sie läuft.
+
+**Auf geteilten Telefonen** liest und kommentierst du nach der Kartenanmeldung. Anlegen,
+Bearbeiten, Hochladen und Löschen gehen dort nicht; Dateien öffnest du in Rosenweg Unterlagen.
 
 ## Aktualisieren
 

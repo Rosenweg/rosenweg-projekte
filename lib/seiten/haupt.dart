@@ -1,162 +1,212 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:rosenweg_basis/rosenweg_basis.dart';
 
-import 'eintraege.dart';
+import '../abfrage.dart';
+import '../projekte_api.dart';
+import 'hinweise.dart';
+import 'projekte.dart';
 
-/// Die App nach der Anmeldung. Das Geruest aus rosenweg_basis legt die
-/// Bereiche ([GeruestZiel]) auf dem Handy unten und am Desktop (ab 840 px,
-/// Stationen, Laptops) links als Leiste ab; der Inhalt bleibt am Desktop
-/// mittig begrenzt.
+/// Die App nach der Anmeldung. Bereiche, auf dem Handy unten, am Computer links:
 ///
-/// Hier die eigenen Bereiche eintragen. Die Vorlage zeigt drei: eine
-/// Uebersicht, "Einträge" (Bausteine Liste, Formular, Rechte – siehe
-/// eintraege.dart) und "Mein Konto" (GET /api/auth/me, als Beispiel fuer
-/// einen API-Aufruf mit Laden, Fehler und Nochmals).
-class Haupt extends StatelessWidget {
-  const Haupt({super.key, required this.sitzung});
+///  * Projekte: Liste, Projekt mit Uebersicht, Zeitachse, Offerten, Unterlagen
+///    und Kommentaren. Wer ein Projekt bearbeiten darf, sieht dazu die
+///    Eingaben (die API entscheidet je Projekt).
+///  * Meldungen: welche Benachrichtigungen kommen.
+///
+/// Ohne Push: beim Oeffnen, bei der Rueckkehr in den Vordergrund und alle
+/// 5 Minuten fragt die App nach; auf Android/iOS dazu im Hintergrund
+/// ([projekteAbfrage]). Auf geteilten Telefonen: lesen und kommentieren.
+class Haupt extends StatefulWidget {
+  const Haupt({super.key, required this.sitzung, this.speicher, this.hintergrund});
   final RosenwegSitzung sitzung;
+
+  /// Abfrage im Hintergrund beim System anmelden (main.dart); null = nicht.
+  final Future<void> Function()? hintergrund;
+
+  /// Fuer Tests; sonst der Speicher der App.
+  final AppSpeicher? speicher;
+
+  @override
+  State<Haupt> createState() => _HauptState();
+}
+
+class _HauptState extends State<Haupt> {
+  late final ProjekteApi _api = ProjekteApi(widget.sitzung);
+
+  /// Projekte mit Neuigkeiten seit dem letzten Blick.
+  final _neu = ValueNotifier<Set<String>>({});
+
+  /// Projekt, das die Liste gleich oeffnen soll (Benachrichtigung, Link).
+  final _oeffnen = ValueNotifier<String?>(null);
+  String _bereich = 'Projekte';
+  int _runde = 0;
+  final _abos = <StreamSubscription<Object>>[];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      widget.sitzung.rechte.laden().ignore();
+      _benachrichtigungen();
+    });
+    _abos.add(AppVerweise.strom.listen(_verweis));
+  }
+
+  Future<AppSpeicher> _speicher() async => widget.speicher ?? await AppSpeicher.app();
+
+  /// Benachrichtigungen einrichten, Abfrage im Hintergrund anmelden, beim
+  /// ersten Mal um Erlaubnis fragen; Antippen oeffnet das Projekt.
+  Future<void> _benachrichtigungen() async {
+    try {
+      await Benachrichtigung.einrichten(widget.sitzung.app);
+      _abos.add(Benachrichtigung.angetippt.listen(_ziel));
+      final z = await Benachrichtigung.startZiel();
+      if (z != null) _ziel(z);
+      // Auf geteilten Telefonen keine Abfrage im Hintergrund: die Person wechselt
+      if (!widget.sitzung.geteiltesTelefon) await widget.hintergrund?.call();
+      final sp = await _speicher();
+      if (await sp.lesen('erlaubnis-gefragt') != true) {
+        await sp.schreiben('erlaubnis-gefragt', true);
+        await Benachrichtigung.erlaubnisFragen();
+      }
+    } catch (e) {
+      Protokoll.schreiben('Benachrichtigungen', e);
+    }
+  }
+
+  /// Ziel einer Benachrichtigung: `projekt/kuerzel`.
+  @visibleForTesting
+  void oeffneZiel(String ziel) => _ziel(ziel);
+
+  void _ziel(String ziel) {
+    final t = ziel.split('/');
+    if (t.length >= 2 && t.first == 'projekt' && t[1].isNotEmpty) _projektOeffnen(t[1]);
+  }
+
+  /// App-Link: `rosenweg://projekte/kuerzel` (Rosenweg Termine springt hierher zurueck).
+  void _verweis(Uri uri) {
+    if (uri.scheme == 'rosenweg' && uri.host == 'projekte' && uri.pathSegments.isNotEmpty) {
+      _projektOeffnen(uri.pathSegments.first);
+    }
+  }
+
+  void _projektOeffnen(String slug) {
+    if (!mounted) return;
+    _oeffnen.value = slug;
+    if (_bereich != 'Projekte') {
+      setState(() {
+        _bereich = 'Projekte';
+        _runde++;
+      });
+    }
+  }
+
+  /// Abfrage beim Oeffnen: was ist neu? Meldet es kurz und markiert die Projekte.
+  Future<void> _nachfragen() async {
+    final sp = await _speicher();
+    try {
+      final projekte = await _api.projekte();
+      // Neu seit dem letzten Blick: anderer Stand oder mehr Kommentare (beim ersten Mal nichts)
+      final geaendert = await Neuigkeiten(
+        sp,
+        'angesehen',
+      ).vergleichen({for (final p in projekte) p.slug: '${p.status.wert}|${p.kommentare}'});
+      if (geaendert.isNotEmpty) {
+        _neu.value = {..._neu.value, ...geaendert};
+        if (mounted) {
+          zeigeMeldung(
+            context,
+            geaendert.length == 1
+                ? 'Es gibt Neues in einem Projekt.'
+                : 'Es gibt Neues in ${geaendert.length} Projekten.',
+          );
+        }
+      }
+    } on ApiFehler catch (e) {
+      if (e.status != 403) rethrow;
+      return;
+    }
+    // Am Computer gibt es keine Abfrage des Systems: Benachrichtigungen, solange die App laeuft
+    if (!HintergrundAbfrage.vomSystem && !widget.sitzung.geteiltesTelefon) {
+      await HintergrundAbfrage.einmal(widget.sitzung.app, projekteAbfrage, sitzung: widget.sitzung);
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final a in _abos) {
+      a.cancel();
+    }
+    _neu.dispose();
+    _oeffnen.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final app = sitzung.app;
-    return RosenwegGeruest(
-      titel: Text(app.name),
-      logo: Padding(
-        padding: const EdgeInsets.all(10),
-        // Logo in der Gruppenfarbe der Person, wechselt live (docs/gruppenfarbe.md)
-        child: FarbLogo(sitzung: sitzung, klein: true),
+    final s = widget.sitzung;
+    const ziele = ['Projekte', 'Meldungen'];
+    return BeimOeffnen(
+      pruefen: _nachfragen,
+      alle: const Duration(minutes: 5),
+      child: RosenwegGeruest(
+        key: ValueKey(_runde),
+        anfangsZiel: ziele.indexOf(_bereich),
+        titel: Text(s.app.name),
+        logo: Padding(
+          padding: const EdgeInsets.all(10),
+          child: FarbLogo(sitzung: s, klein: true),
+        ),
+        aktionen: [_Menue(sitzung: s)],
+        ziele: [
+          GeruestZiel(
+            titel: 'Projekte',
+            symbol: Icons.construction_outlined,
+            gewaehltSymbol: Icons.construction,
+            seite: (_) => ProjekteSeite(sitzung: s, api: _api, neu: _neu, oeffnen: _oeffnen),
+          ),
+          GeruestZiel(
+            titel: 'Meldungen',
+            symbol: Icons.notifications_outlined,
+            gewaehltSymbol: Icons.notifications,
+            seite: (_) => HinweiseSeite(speicher: widget.speicher),
+          ),
+        ],
       ),
-      aktionen: [_Menue(sitzung: sitzung)],
-      ziele: [
-        GeruestZiel(
-          titel: 'Übersicht',
-          symbol: Icons.home_outlined,
-          gewaehltSymbol: Icons.home,
-          seite: (_) => UebersichtSeite(sitzung: sitzung),
-        ),
-        GeruestZiel(
-          titel: 'Einträge',
-          symbol: Icons.list_alt_outlined,
-          gewaehltSymbol: Icons.list_alt,
-          seite: (_) => EintraegeSeite(sitzung: sitzung),
-        ),
-        GeruestZiel(
-          titel: 'Mein Konto',
-          symbol: Icons.person_outline,
-          gewaehltSymbol: Icons.person,
-          seite: (_) => KontoSeite(api: sitzung.api),
-        ),
-      ],
     );
   }
 }
 
-/// Menue oben rechts: Anmeldung (echter Stand aus der Basis), Ueber, Abmelden.
-/// Auf geteilten Telefonen meldet Rosenweg Geraet ab, dann gibt es den Punkt nicht.
+/// Menue oben rechts: Anmeldung (echter Stand, "Nach Updates suchen"),
+/// Ueber, Abmelden (nicht auf geteilten Telefonen – dort meldet Rosenweg
+/// Geraet ab).
 class _Menue extends StatelessWidget {
   const _Menue({required this.sitzung});
   final RosenwegSitzung sitzung;
 
   @override
   Widget build(BuildContext context) => PopupMenuButton<String>(
-        tooltip: 'Mehr',
-        onSelected: (w) async {
-          switch (w) {
-            case 'anmeldung':
-              await zeigeAnmeldung(context, sitzung);
-            case 'ueber':
-              await zeigeUeber(context, sitzung.app);
-            case 'abmelden':
-              if (await frage(context, 'Abmelden?', 'Danach musst du dich neu anmelden.', ja: 'Abmelden')) {
-                await sitzung.abmelden();
-              }
+    tooltip: 'Mehr',
+    onSelected: (w) async {
+      switch (w) {
+        case 'anmeldung':
+          await zeigeAnmeldung(context, sitzung);
+        case 'ueber':
+          await zeigeUeber(context, sitzung.app);
+        case 'abmelden':
+          if (await frage(context, 'Abmelden?', 'Danach musst du dich neu anmelden.', ja: 'Abmelden')) {
+            await HintergrundAbfrage.abmelden(sitzung.app);
+            await sitzung.abmelden();
           }
-        },
-        itemBuilder: (_) => [
-          PopupMenuItem(value: 'anmeldung', child: Text('Anmeldung: ${sitzung.name ?? 'angemeldet'}')),
-          PopupMenuItem(value: 'ueber', child: Text('Über ${sitzung.app.name}')),
-          if (!sitzung.geteiltesTelefon) const PopupMenuItem(value: 'abmelden', child: Text('Abmelden')),
-        ],
-      );
-}
-
-class UebersichtSeite extends StatelessWidget {
-  const UebersichtSeite({super.key, required this.sitzung});
-  final RosenwegSitzung sitzung;
-
-  @override
-  Widget build(BuildContext context) => ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text('Willkommen${sitzung.name != null ? ', ${sitzung.name}' : ''}',
-              style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 8),
-          Text(sitzung.app.beschreibung),
-          const SizedBox(height: 16),
-          const Hinweis('Hier kommt der Inhalt der App hin. Seiten in lib/seiten/, '
-              'API-Aufrufe über sitzung.api, Vorführdaten in lib/attrappe.dart.'),
-        ],
-      );
-}
-
-/// Beispiel fuer einen API-Aufruf: laden, Fehler mit "Nochmals", Inhalt.
-class KontoSeite extends StatefulWidget {
-  const KontoSeite({super.key, required this.api});
-  final RosenwegApi api;
-
-  @override
-  State<KontoSeite> createState() => _KontoSeiteState();
-}
-
-class _KontoSeiteState extends State<KontoSeite> {
-  Map<String, dynamic>? _ich;
-  Object? _fehler;
-
-  @override
-  void initState() {
-    super.initState();
-    _laden();
-  }
-
-  Future<void> _laden() async {
-    setState(() {
-      _fehler = null;
-      _ich = null;
-    });
-    try {
-      final j = await widget.api.objekt('/api/auth/me');
-      final u = j['user'];
-      if (mounted) setState(() => _ich = u is Map<String, dynamic> ? u : j);
-    } catch (e) {
-      if (mounted) setState(() => _fehler = e);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_fehler != null) return FehlerAnzeige(text: '$_fehler', nochmals: _laden);
-    final ich = _ich;
-    if (ich == null) return const LadeAnzeige();
-    final gruppen = (ich['groups'] as List?)?.join(', ') ?? '';
-    return RefreshIndicator(
-      onRefresh: _laden,
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Abschnitt(
-            titel: 'Angemeldet als',
-            symbol: Icons.badge_outlined,
-            kind: Column(
-              children: [
-                ListTile(title: const Text('Name'), subtitle: Text('${ich['name'] ?? '–'}')),
-                ListTile(title: const Text('E-Mail'), subtitle: Text('${ich['email'] ?? '–'}')),
-                if (gruppen.isNotEmpty) ListTile(title: const Text('Gruppen'), subtitle: Text(gruppen)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+      }
+    },
+    itemBuilder: (_) => [
+      PopupMenuItem(value: 'anmeldung', child: Text('Anmeldung: ${sitzung.name ?? 'angemeldet'}')),
+      PopupMenuItem(value: 'ueber', child: Text('Über ${sitzung.app.name}')),
+      if (!sitzung.geteiltesTelefon) const PopupMenuItem(value: 'abmelden', child: Text('Abmelden')),
+    ],
+  );
 }
