@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Rosenweg Projekte
+Comment=Projekte der STWEG ansehen und begleiten: Zeitachse, Offerten, Unterlagen, Budget, Kommentare.
+Exec=rosenweg-projekte
+# Name im Symbol-Thema (hicolor), kein Pfad.
+Icon=rosenweg-projekte
+Terminal=false
+# Dateiname = GTK-Anwendungskennung (APPLICATION_ID in linux/CMakeLists.txt).
+StartupWMClass=ch.rosenweg4303.projekte
+# Kategorie "Rosenweg" im Startmenue der Stationen (os-stationen 60-programme.sh)
+Categories=Office;Utility;
+Keywords=Rosenweg;

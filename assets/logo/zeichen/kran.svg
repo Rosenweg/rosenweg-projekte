@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <title>Baukran (Rosenweg Projekte)</title>
+  <!-- eigene Zeichnung fuer Rosenweg Projekte (Kran/Baustelle), GPL-3.0-or-later wie die Apps -->
+  <g>
+    <!-- Fuss und Mast -->
+    <path d="M118 372 H238 V344 H199 V120 H157 V344 H118 Z"/>
+    <!-- Ausleger und Gegenausleger -->
+    <path d="M50 120 H356 V96 H50 Z"/>
+    <!-- Gegengewicht -->
+    <path d="M56 120 H112 V170 H56 Z"/>
+    <!-- Fuehrerhaus -->
+    <path d="M205 120 H240 V152 H205 Z"/>
+    <!-- Spitze und Abspannung -->
+    <path d="M168 96 H188 L178 38 Z"/>
+    <path d="M174 44 L182 44 L354 98 L350 108 Z"/>
+    <path d="M174 44 L182 44 L60 98 L64 108 Z"/>
+    <!-- Seil, Haken und Last -->
+    <path d="M296 120 H306 V222 H296 Z"/>
+    <path d="M268 222 H334 V262 H268 Z"/>
+  </g>
+</svg>
