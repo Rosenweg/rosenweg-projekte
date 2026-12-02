@@ -7,15 +7,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../daten.dart';
 
-/// Status eines Projekts als farbiges Schild.
-class StatusSchild extends StatelessWidget {
-  const StatusSchild(this.status, {super.key});
-  final ProjektStatus status;
-
-  @override
-  Widget build(BuildContext context) => Schild(status.text, status.farbe);
-}
-
 /// Kleines Schild mit Farbe (Status, STWEG, Neu).
 class Schild extends StatelessWidget {
   const Schild(this.text, this.farbe, {super.key});

@@ -248,7 +248,7 @@ class _Kachel extends StatelessWidget {
                 spacing: 6,
                 runSpacing: 4,
                 children: [
-                  StatusSchild(p.status),
+                  StatusSchild(p.status.text, farbe: p.status.farbe),
                   StwegSchild(p.stweg),
                   if (p.oeffentlich) const Schild('Öffentlich', Color(0xFF92400E)),
                 ],

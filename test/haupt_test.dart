@@ -186,7 +186,7 @@ void main() {
     );
 
     test('gruen Technik/Praesident, blau Ausschuss und Verwaltung mit Schreibrecht, sonst rot', () {
-      expect(farbe(Rolle.technik), RosenwegGruppe.technik);
+      expect(farbe(Rolle.technik), RosenwegGruppe.verwaltung);
       expect(farbe(Rolle.ausschuss), RosenwegGruppe.verwaltung);
       expect(farbe(Rolle.eigentuemer), RosenwegGruppe.bewohner);
       expect(farbe(Rolle.mieter), RosenwegGruppe.bewohner);
