@@ -57,7 +57,7 @@ dann alle im Internet: Titel, Beschreibung, Stand, Zeitachse und die Firmennamen
 Beträge, Kontakte, Notizen und Kommentare nie. Dateien nur, wenn du sie einzeln als öffentlich
 freigibst.
 
-**Meldungen.** Im Bereich „Meldungen“ stellst du ein, was dich benachrichtigt: neues Projekt,
+**Meldungen.** Im Konto-Menü unter „Einstellungen“ (Abschnitt „Meldungen“) stellst du ein, was dich benachrichtigt: neues Projekt,
 neuer Stand, neuer Kommentar, Budget-Warnung (nur für Projekte, die du bearbeitest). Im
 Projekt unter „⋮“ schaltest du ein einzelnes Projekt stumm. Die App fragt auf dem Handy etwa
 alle 15 Minuten im Hintergrund nach, am Computer solange sie läuft.

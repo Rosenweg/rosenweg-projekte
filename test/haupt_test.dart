@@ -29,6 +29,7 @@ void main() {
     Rolle rolle = Rolle.ausschuss,
     bool geteilt = false,
     Size groesse = const Size(412, 900),
+    AppSpeicher? speicher,
   }) async {
     t.view.physicalSize = groesse;
     t.view.devicePixelRatio = 1;
@@ -39,7 +40,7 @@ void main() {
     await t.pumpWidget(
       RosenwegRahmen(
         sitzung: s,
-        inhalt: (_) => Haupt(sitzung: s, speicher: AppSpeicher.imSpeicher()),
+        inhalt: (_) => Haupt(sitzung: s, speicher: speicher ?? AppSpeicher.imSpeicher()),
       ),
     );
     await ruhig(t);
@@ -59,6 +60,18 @@ void main() {
     await t.tap(find.text(titel));
     await ruhig(t);
   }
+
+  testWidgets('Einstellungen: Meldungen im Konto-Menue, gespeichert', (t) async {
+    final sp = AppSpeicher.imSpeicher();
+    await zeigen(t, speicher: sp);
+    expect(find.byType(NavigationBar), findsNothing, reason: 'Meldungen sind kein Reiter mehr');
+    await einstellungenOeffnen(t);
+    await zeile(t, find.text('Budget-Warnung'));
+    expect(find.text('Neuer Stand eines Projekts'), findsOneWidget);
+    await t.tap(find.text('Neuer Kommentar'));
+    await t.pumpAndSettle();
+    expect((await HinweisEinstellungen.laden(sp)).kommentare, isFalse);
+  });
 
   group('Liste', () {
     testWidgets('Ausschuss STWEG 3: eigene STWEG und Kooperation, nie eine fremde STWEG', (t) async {
@@ -318,4 +331,20 @@ void main() {
     await projektOeffnen(t, 'Dachsanierung Haus 9');
     expect(find.text('Öffentlich ansehen'), findsNothing);
   });
+}
+
+/// Konto-Menue → „Einstellungen“ (Seite der Basis mit den Abschnitten der App).
+Future<void> einstellungenOeffnen(WidgetTester t) async {
+  await t.tap(find.byTooltip('Konto'));
+  await t.pumpAndSettle();
+  await t.tap(find.byKey(const Key('konto-einstellungen')));
+  await t.pumpAndSettle();
+}
+
+/// Auf der Einstellungsseite bis zur Zeile scrollen (die Abschnitte der App
+/// stehen unter dem Rosenweg-Teil).
+Future<void> zeile(WidgetTester t, Finder f) async {
+  final liste = find.descendant(of: find.byType(RosenwegEinstellungenSeite), matching: find.byType(Scrollable));
+  await t.scrollUntilVisible(f, 200, scrollable: liste.first);
+  await t.pumpAndSettle();
 }
