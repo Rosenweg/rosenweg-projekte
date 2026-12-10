@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:rosenweg_basis/rosenweg_basis.dart';
 
 import '../abfrage.dart';
+import '../app.dart';
 import '../projekte_api.dart';
 import 'hinweise.dart';
 import 'projekte.dart';
@@ -50,7 +51,11 @@ class _HauptState extends State<Haupt> {
   void initState() {
     super.initState();
     // Abmelden (Konto-Menue oder Einstellungen): Abfrage im Hintergrund abmelden
-    _abmeldenAbmelden = widget.sitzung.vorAbmelden(() => HintergrundAbfrage.abmelden(widget.sitzung.app));
+    // (nicht in der Vorfuehrung: die echte Anmeldung beim System bleibt)
+    if (!vorfuehrungLaeuft) {
+      _abmeldenAbmelden = widget.sitzung.vorAbmelden(() => HintergrundAbfrage.abmelden(widget.sitzung.app));
+    }
+    neueDaten.addListener(_neueDaten);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.sitzung.rechte.laden().ignore();
       _benachrichtigungen();
@@ -58,7 +63,18 @@ class _HauptState extends State<Haupt> {
     _abos.add(AppVerweise.strom.listen(_verweis));
   }
 
-  Future<AppSpeicher> _speicher() async => widget.speicher ?? await AppSpeicher.app();
+  /// Vorfuehrung: Neuigkeiten und Meldungen nur im Speicher, die echten der Person bleiben.
+  late final AppSpeicher? _sp = widget.speicher ?? (vorfuehrungLaeuft ? AppSpeicher.imSpeicher() : null);
+
+  Future<AppSpeicher> _speicher() async => _sp ?? await AppSpeicher.app();
+
+  /// Meldung (FCM oder eigene Verbindung) bei offener App: Liste neu laden, Neues zeigen.
+  int _daten = 0;
+  void _neueDaten() {
+    if (!mounted || vorfuehrungLaeuft) return;
+    setState(() => _daten++);
+    _nachfragen().catchError((Object e) => Protokoll.schreiben('Neu laden', e));
+  }
 
   /// Benachrichtigungen einrichten, Abfrage im Hintergrund anmelden, beim
   /// ersten Mal um Erlaubnis fragen; Antippen oeffnet das Projekt.
@@ -71,7 +87,7 @@ class _HauptState extends State<Haupt> {
       // Auf geteilten Telefonen keine Abfrage im Hintergrund: die Person wechselt
       if (!widget.sitzung.geteiltesTelefon) await widget.hintergrund?.call();
       final sp = await _speicher();
-      if (await sp.lesen('erlaubnis-gefragt') != true) {
+      if (!vorfuehrungLaeuft && await sp.lesen('erlaubnis-gefragt') != true) {
         await sp.schreiben('erlaubnis-gefragt', true);
         await Benachrichtigung.erlaubnisFragen();
       }
@@ -127,13 +143,14 @@ class _HauptState extends State<Haupt> {
       return;
     }
     // Am Computer gibt es keine Abfrage des Systems: Benachrichtigungen, solange die App laeuft
-    if (!HintergrundAbfrage.vomSystem && !widget.sitzung.geteiltesTelefon) {
+    if (!HintergrundAbfrage.vomSystem && !widget.sitzung.geteiltesTelefon && !vorfuehrungLaeuft) {
       await HintergrundAbfrage.einmal(widget.sitzung.app, projekteAbfrage, sitzung: widget.sitzung);
     }
   }
 
   @override
   void dispose() {
+    neueDaten.removeListener(_neueDaten);
     _abmeldenAbmelden?.call();
     for (final a in _abos) {
       a.cancel();
@@ -157,8 +174,8 @@ class _HauptState extends State<Haupt> {
         ),
         // Konto-Menue der Basis: Einstellungen (Meldungen), Über, Abmelden
         sitzung: s,
-        einstellungen: (_) => [HinweiseAbschnitt(speicher: widget.speicher)],
-        inhalt: ProjekteSeite(sitzung: s, api: _api, neu: _neu, oeffnen: _oeffnen),
+        einstellungen: (_) => [HinweiseAbschnitt(speicher: _sp)],
+        inhalt: ProjekteSeite(key: ValueKey(_daten), sitzung: s, api: _api, neu: _neu, oeffnen: _oeffnen, speicher: _sp),
       ),
     );
   }
