@@ -36,9 +36,12 @@ enum Ansicht {
 /// Projektliste: eigene STWEG und Kooperation (die API liefert nur, was die
 /// Person lesen darf). Filter nach Stand und STWEG, "Neu" bei Neuigkeiten.
 class ProjekteSeite extends StatefulWidget {
-  const ProjekteSeite({super.key, required this.sitzung, required this.api, required this.neu, this.oeffnen});
+  const ProjekteSeite({super.key, required this.sitzung, required this.api, required this.neu, this.oeffnen, this.speicher});
   final RosenwegSitzung sitzung;
   final ProjekteApi api;
+
+  /// Fuer die Projektseiten (Vorfuehrung: nur im Speicher); null = der der App.
+  final AppSpeicher? speicher;
 
   /// Kuerzel der Projekte mit Neuigkeiten seit dem letzten Blick.
   final ValueNotifier<Set<String>> neu;
@@ -106,7 +109,7 @@ class _ProjekteSeiteState extends State<ProjekteSeite> {
     widget.neu.value = {...widget.neu.value}..remove(slug);
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => ProjektSeite(sitzung: widget.sitzung, api: widget.api, slug: slug),
+        builder: (_) => ProjektSeite(sitzung: widget.sitzung, api: widget.api, slug: slug, speicher: widget.speicher),
       ),
     );
     if (mounted) await _neuLaden();
