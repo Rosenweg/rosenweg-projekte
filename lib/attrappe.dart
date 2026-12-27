@@ -311,7 +311,7 @@ class Attrappe implements Transport {
     }
     final p = _p(t[2]);
     if (p == null) return _fehler(404, 'Projekt nicht gefunden');
-    if (!_sieht(p)) return _fehler(403, 'Dieses Projekt gehört nicht zu deiner STWEG');
+    if (!_sieht(p)) return _fehler(403, 'Dieses Projekt gehört nicht zu Ihrer STWEG');
     final id = p['id'] as int;
     final rest = t.length > 3 ? t.sublist(3).join('/') : '';
     final bearbeiten = _bearbeitet(p);

@@ -179,7 +179,7 @@ class _Menue extends StatelessWidget {
               context,
               an ? 'Projekt archivieren?' : 'Projekt zurückholen?',
               an
-                  ? 'Es verschwindet aus der Liste „Aktuell“. Du findest es unter „Archiviert“.'
+                  ? 'Es verschwindet aus der Liste „Aktuell“. Sie finden es unter „Archiviert“.'
                   : 'Es steht danach wieder auf „Geplant“.',
               ja: an ? 'Archivieren' : 'Zurückholen',
             )) {
@@ -320,7 +320,7 @@ class _Uebersicht extends StatelessWidget {
               symbol: Icons.public,
               erklaerung:
                   'Ohne Anmeldung sehen Titel, Beschreibung, Stand, Zeitachse und die Firmennamen der Offerten. '
-                  'Beträge, Kontakte, Notizen und Kommentare nie. Dateien nur, wenn du sie einzeln als öffentlich markierst.',
+                  'Beträge, Kontakte, Notizen und Kommentare nie. Dateien nur, wenn Sie sie einzeln als öffentlich markieren.',
               kind: SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Für alle ohne Anmeldung sichtbar'),
@@ -332,7 +332,7 @@ class _Uebersicht extends StatelessWidget {
                         context,
                         'Projekt öffentlich schalten?',
                         'Titel, Beschreibung, Stand, Zeitachse und die Firmennamen der Offerten sind dann für alle im Internet sichtbar, '
-                            'auch ohne Anmeldung. Dateien bleiben privat, bis du sie einzeln freigibst.',
+                            'auch ohne Anmeldung. Dateien bleiben privat, bis Sie sie einzeln freigeben.',
                         ja: 'Öffentlich schalten',
                         gefaehrlich: true,
                       )) {
@@ -810,7 +810,7 @@ class _KommentareState extends State<_Kommentare> {
                       decoration: const InputDecoration(
                         labelText: 'Kommentar schreiben',
                         helperText:
-                            'Alle, die das Projekt sehen, lesen ihn. Dein Name steht dabei, deine E-Mail nicht.',
+                            'Alle, die das Projekt sehen, lesen ihn. Ihr Name steht dabei, Ihre E-Mail nicht.',
                       ),
                       onChanged: (_) => setState(() {}),
                     ),
@@ -829,7 +829,7 @@ class _KommentareState extends State<_Kommentare> {
           else
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
-              child: Hinweis('Du kannst dieses Projekt lesen, aber nicht kommentieren.'),
+              child: Hinweis('Sie können dieses Projekt lesen, aber nicht kommentieren.'),
             ),
           if (d.kommentare.isEmpty) const Leer('Noch keine Kommentare.', symbol: Icons.chat_bubble_outline),
           for (final k in d.kommentare)
@@ -843,7 +843,7 @@ class _KommentareState extends State<_Kommentare> {
                       children: [
                         Expanded(
                           child: Text(
-                            '${k.eigener ? 'Du' : k.name} · ${wannText(k.zeit)}${k.bearbeitet != null ? ' (geändert)' : ''}',
+                            '${k.eigener ? 'Sie' : k.name} · ${wannText(k.zeit)}${k.bearbeitet != null ? ' (geändert)' : ''}',
                             style: t.bodySmall?.copyWith(color: f.onSurfaceVariant),
                           ),
                         ),

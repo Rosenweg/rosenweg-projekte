@@ -49,8 +49,8 @@ class _HinweiseAbschnittState extends State<HinweiseAbschnitt> {
     return EinstellungsAbschnitt(
       titel: 'Meldungen',
       symbol: Icons.notifications_outlined,
-      erklaerung: 'Die App schaut im Hintergrund nach, was sich bei deinen Projekten getan hat '
-          '(auf dem Handy etwa alle 15 Minuten, am Computer solange die App läuft). Du bekommst nur Meldungen zu Projekten, die du sehen darfst.',
+      erklaerung: 'Die App schaut im Hintergrund nach, was sich bei Ihren Projekten getan hat '
+          '(auf dem Handy etwa alle 15 Minuten, am Computer solange die App läuft). Sie bekommen nur Meldungen zu Projekten, die Sie sehen dürfen.',
       zeilen: e == null
           ? const [LadeAnzeige()]
           : [
@@ -72,7 +72,7 @@ class _HinweiseAbschnittState extends State<HinweiseAbschnitt> {
               ),
               EinstellungsSchalter(
                 titel: 'Budget-Warnung',
-                untertitel: 'Nur für Projekte, die du bearbeitest: die Warnschwelle des Budgets ist erreicht',
+                untertitel: 'Nur für Projekte, die Sie bearbeiten: die Warnschwelle des Budgets ist erreicht',
                 wert: e.budget,
                 onChanged: (v) => _aendern((e) => e.budget = v),
               ),

@@ -299,7 +299,7 @@ class DateiSeite extends StatelessWidget {
                       Icon(dateiSymbol(name), size: 48),
                       const SizedBox(height: 12),
                       const Text(
-                        'Auf einem geteilten Telefon wird nichts heruntergeladen. Öffne die Datei in Rosenweg Unterlagen.',
+                        'Auf einem geteilten Telefon wird nichts heruntergeladen. Öffnen Sie die Datei in Rosenweg Unterlagen.',
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 16),

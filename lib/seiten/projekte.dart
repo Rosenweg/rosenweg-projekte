@@ -137,8 +137,8 @@ class _ProjekteSeiteState extends State<ProjekteSeite> {
       if (stand == null) {
         return const KeineBerechtigungAnzeige(
           text:
-              'Projekte sehen Eigentümer, Ausschuss und Verwaltung. Als Mieterin oder Mieter siehst du hier nichts. '
-              'Wenn das nicht stimmt, melde dich beim Ausschuss deiner STWEG.',
+              'Projekte sehen Eigentümer, Ausschuss und Verwaltung. Als Mieterin oder Mieter sehen Sie hier nichts. '
+              'Wenn das nicht stimmt, melden Sie sich bitte beim Ausschuss Ihrer STWEG.',
         );
       }
       return _Liste(stand: stand, zustand: this);
@@ -200,7 +200,7 @@ class _Liste extends StatelessWidget {
           if (sichtbar.isEmpty)
             Leer(
               stand.projekte.isEmpty
-                  ? 'Noch keine Projekte.${stand.rechte.anlegen ? ' Lege oben das erste an.' : ''}'
+                  ? 'Noch keine Projekte.${stand.rechte.anlegen ? ' Legen Sie oben das erste an.' : ''}'
                   : 'Keine Projekte in dieser Ansicht.',
               symbol: Icons.construction_outlined,
             )
