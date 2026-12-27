@@ -7,6 +7,7 @@ import 'package:rosenweg_projekte/app.dart';
 import 'package:rosenweg_projekte/attrappe.dart';
 import 'package:rosenweg_projekte/daten.dart';
 import 'package:rosenweg_projekte/einstellungen.dart';
+import 'package:rosenweg_projekte/projekte_api.dart';
 import 'package:rosenweg_projekte/seiten/bausteine.dart';
 import 'package:rosenweg_projekte/seiten/dateien.dart';
 import 'package:rosenweg_projekte/seiten/haupt.dart';
@@ -278,6 +279,29 @@ void main() {
       await projekteHinweise([p('a')], sp, e);
       final h = await projekteHinweise([p('a', kommentare: 5), p('b'), p('c')], sp, e);
       expect(h.map((x) => x.id), ['neu-c']);
+    });
+
+    test('gueltig: nur sichtbare, nicht stumme Projekte; Budget nur im Warnbereich', () {
+      final g = gueltigeHinweise([
+        p('a', bearbeiten: true, verbraucht: 90, budget: 100),
+        p('b', bearbeiten: true, verbraucht: 10, budget: 100),
+        p('c'),
+      ], HinweisEinstellungen(stumm: {'c'}));
+      expect(g, ['neu-a', 'status-a', 'kommentar-a', 'budget-a', 'neu-b', 'status-b', 'kommentar-b']);
+    });
+
+    test('Abfrage: geloeschtes Projekt verschwindet still', () async {
+      Benachrichtigung.attrappe = [];
+      addTearDown(() => Benachrichtigung.attrappe = null);
+      final s = RosenwegSitzung(appAngaben, transport: Attrappe());
+      await s.starten();
+      final k = HintergrundKontext(sitzung: s, speicher: AppSpeicher.imSpeicher(), imHintergrund: true);
+      final da = (await ProjekteApi(s).projekte()).first.slug;
+      final m = k.meldungen('projekte');
+      await m.zeigen(schluessel: 'neu-$da', titel: 'Da', text: '');
+      await m.zeigen(schluessel: 'neu-gibt-es-nicht-mehr', titel: 'Weg', text: '');
+      await projekteAbfrage(k);
+      expect(Benachrichtigung.attrappe!.map((x) => x.titel), ['Da']);
     });
 
     test('Einstellungen bleiben im Speicher', () async {
