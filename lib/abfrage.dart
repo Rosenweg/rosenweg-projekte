@@ -94,22 +94,40 @@ Future<List<Hinweis>> projekteHinweise(List<Projekt> projekte, AppSpeicher speic
   return aus;
 }
 
+/// Welche Benachrichtigungen ([Hinweis.id]) noch gelten duerfen: solange das
+/// Projekt sichtbar und nicht stumm ist; Budget nur im Warnbereich.
+List<String> gueltigeHinweise(List<Projekt> projekte, HinweisEinstellungen e) => [
+  for (final p in projekte)
+    if (!e.stumm.contains(p.slug)) ...[
+      'neu-${p.slug}',
+      'status-${p.slug}',
+      'kommentar-${p.slug}',
+      if (p.darfBearbeiten && p.budgetWarnung) 'budget-${p.slug}',
+    ],
+];
+
 /// Abfrage fuer Benachrichtigungen (ohne Push, ohne ntfy): Android etwa alle
 /// 15 Minuten im Hintergrund, iOS wann iOS will, am Computer alle 5 Minuten,
 /// solange die App laeuft. Antippen oeffnet das Projekt (`projekt/<kuerzel>`).
+///
+/// Was nicht mehr gilt, verschwindet still aus den Benachrichtigungen
+/// ([AktiveMeldungen]; Entscheid Stefan 27.12.2026). Projekt weg,
+/// stumm oder wieder im Budget = weg.
 Future<void> projekteAbfrage(HintergrundKontext k) async {
+  final meldungen = k.meldungen('projekte');
   final List<Projekt> projekte;
   try {
     projekte = await ProjekteApi(k.sitzung).projekte();
   } on ApiFehler catch (e) {
     // Mieter und Konten ohne Recht: nichts zu melden
-    if (e.status == 403) return;
+    if (e.status == 403) return meldungen.abgleichen(const []);
     rethrow;
   }
   final einstellungen = await HinweisEinstellungen.laden(k.speicher);
+  await meldungen.abgleichen(gueltigeHinweise(projekte, einstellungen));
   for (final h in await projekteHinweise(projekte, k.speicher, einstellungen)) {
-    await Benachrichtigung.zeigen(
-      id: Benachrichtigung.idFuer(h.id),
+    await meldungen.zeigen(
+      schluessel: h.id,
       titel: h.titel,
       text: h.text,
       ziel: 'projekt/${h.slug}',
